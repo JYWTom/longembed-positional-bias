@@ -104,6 +104,8 @@ What happens at the end of the document differs by model (Figure~\ref{fig:meg}).
 \label{fig:natural}
 \end{figure}
 
+\paragraph{How wide is the edge? (exploratory)} After the pre-registered runs we added six positions (2, 5, 10, 90, 95, 98\%) for all models (Appendix~\ref{app:fine}; the shared positions reproduce the original per-query results exactly). For E5-Mistral the edge advantage is confined to the exact first and last sentence: on needle at 8k, Acc@1 is 96\% at P0 but 10\% at P2 and 2\% at P5, the lowest of any position, because the mean gold similarity drops from 0.637 to 0.575, below the mean best-distractor score (0.600). From there it rises gradually towards the end (P98 78\%, P100 96\%). E5-RoPE instead declines smoothly (needle $\geq$84\% up to P10 at every length), and E5-Base is irregular. These results are descriptive and were not pre-registered.
+
 \paragraph{Qualitative failures.} Mid- and end-position failures are near misses against a distractor with a similar fact. For E5-Mistral at 8k, the question ``What is the formula for calculating the volume of a cone?'' retrieves its gold document at P0 (cosine 0.716, rank 1) but at P25 the gold falls to rank 4 (0.616), behind the document whose fact is the volume of a rectangular prism (0.654). For E5-Base at 4k, ``When was the American Civil War fought?'' ranks the gold first at P0 (0.735) but fifth at P100 (0.719), behind a document about the Battle of Waterloo (0.720). Moving the target lowers the gold score only slightly, but the margins among topical distractors are small, so ranks change a lot (more in Appendix~\ref{app:failures}).
 
 \section{Discussion and Limitations}
@@ -114,7 +116,7 @@ What happens at the end of the document differs by model (Figure~\ref{fig:meg}).
 \textbf{Data terms.} Neither the LongEmbed dataset card nor repository states a license; we use the data for non-commercial research, and because the needle haystacks are copyrighted essays we release generation code and seeds rather than modified documents.
 
 \section{Conclusion}
-Moving one target sentence within its document changes the retrieval accuracy of long-context embedding models by up to 92 points. \textbf{H1} is only partly supported: every model shows primacy, but only E5-Mistral shows the full lost-in-the-middle U-shape. \textbf{H2} is supported within E5-Mistral on needle and is mixed for the 110M models. All three LongEmbed models retrieve almost perfectly when the target comes first; the 7B E5-Mistral also favours the end and develops a lost-in-the-middle gap of about 50 points at 8k--16k, while the 110M encoders lose most targets placed at the end. Aggregate random-position scores hide these differences, so we recommend reporting position-resolved accuracy for long-context retrieval benchmarks.
+Moving one target sentence within its document changes the retrieval accuracy of long-context embedding models by up to 92 points. \textbf{H1} is only partly supported: every model shows primacy, but only E5-Mistral shows the full lost-in-the-middle U-shape. \textbf{H2} is supported within E5-Mistral on needle and is mixed for the 110M models. All three LongEmbed models retrieve almost perfectly when the target comes first; the 7B E5-Mistral also favours the end and develops a lost-in-the-middle gap of about 50 points at 8k--16k, while the 110M encoders lose most targets placed at the end. An exploratory finer sweep shows that for E5-Mistral the edge advantage covers only the exact first and last sentence. Aggregate random-position scores hide these differences, so we recommend reporting position-resolved accuracy for long-context retrieval benchmarks.
 
 \section*{Author Contributions}
 % TODO(team): confirm before submission.
@@ -150,6 +152,7 @@ Table~\ref{tab:full} lists all 22 cells.
 
 \section{Fine-grained position sweep (exploratory)}
 \label{app:fine}
+This sweep was run after the main analysis and is descriptive only. We rebuilt the software environment and checked it first: re-embedding four original conditions gave identical embeddings (minimum cosine 1.000000) and identical top-1 rankings, and all 110 position conditions shared with the main grid (P0/P25/P50/P75/P100) reproduce the original per-query results. All new inputs passed the retention check. Figure~\ref{fig:fine} and Table~\ref{tab:fine} show the gold-moved accuracies. For E5-Mistral the advantage of the edges is limited to the very first and last sentence, with a trough at 2--10\% that deepens with length (needle P5: 96, 82, 30, 2, 2\% from 1k to 16k) and a near-end dip on passkey at 16k (P98 34\% vs.\ P100 80\%). In the all-moved design the same E5-Mistral 8k needle documents are retrieved at 86--92\% at P2--P10, so the trough reflects lower absolute similarity relative to unchanged distractors rather than a construction error, which we also checked by eye.
 \input{tables/fine_tex.tex}
 
 \end{document}

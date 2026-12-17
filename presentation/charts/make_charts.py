@@ -284,9 +284,36 @@ def fig_natural():
     save(fig, "fig_natural_control.png")
 
 
+# 6. Fine-grained sweep (exploratory), E5-Mistral needle -------------------------------
+def fig_fine_sweep():
+    """Reads analysis/tables/fine_grid.md (written by analysis/make_fine.py)."""
+    tab = os.path.join(ROOT, "analysis", "tables", "fine_grid.md")
+    pos = [0, 2, 5, 10, 25, 50, 75, 90, 95, 98, 100]
+    rows = {}
+    for line in open(tab):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 15 and cells[0].startswith("E5-Mistral") and cells[1] == "needle":
+            rows[int(cells[2])] = [float(c) for c in cells[3:14]]
+    Ls = [4096, 8192, 16384]
+    cols = ramp(MODEL_COL["mistral_ntk"], len(Ls))
+    fig, ax = plt.subplots(figsize=(9.6, 4.6))
+    ax.axvspan(0.8, 11, color="#FFD54A", alpha=0.35, zorder=0, lw=0)   # the trough right after the start
+    for k, L in enumerate(Ls):
+        ax.plot(pos, rows[L], color=cols[k], lw=3.0, marker=MARKERS[k], ms=8, mec="white", mew=1.2,
+                label=lab(L), zorder=3)
+    ax.set_xticks([0, 10, 25, 50, 75, 90, 100])
+    ax.set_xlim(-3, 103); ax.set_ylim(-3, 106); ax.set_yticks([0, 25, 50, 75, 100])
+    ax.grid(axis="y", color=RULE, lw=1); ax.set_axisbelow(True); ax.tick_params(length=0, pad=6)
+    ax.set_xlabel("Target start (% of model tokens)"); ax.set_ylabel("E5-Mistral needle\nAcc@1 (%)")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 0.98), ncol=3, frameon=False, handlelength=1.4, columnspacing=1.2)
+    fig.tight_layout()
+    save(fig, "fig_fine_sweep.png")
+
+
 if __name__ == "__main__":
     fig_mistral_needle()
     fig_small_needle()
     fig_passkey()
     fig_h2()
     fig_natural()
+    fig_fine_sweep()

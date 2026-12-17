@@ -24,6 +24,7 @@ Main findings (gold-moved design, see the report):
 - **U-shape only for E5-Mistral:** its Middle-vs-Edge Gap grows from 13 points (1k) to 52 points (8k–16k), Holm-corrected p < 0.001.
 - **No recency for the 110M encoders:** they show primacy without recency.
 - **A control rules out re-insertion artefacts:** the untouched released documents show the same patterns.
+- **Exploratory fine-grained sweep** (2, 5, 10, 90, 95, 98%): for E5-Mistral the edge advantage covers only the exact first and last sentence. Needle 8k accuracy is 96% at P0 but 2% at P5 (report Appendix E).
 
 ## Repository layout
 

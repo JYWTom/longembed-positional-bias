@@ -14,5 +14,15 @@ Gold-moved Acc@1 (%) on the fine grid; edge = P0 − P10 with 95% paired bootstr
 | E5-RoPE + SelfExtend (4k) | passkey | 1024 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 0 [0, 0] |
 | E5-RoPE + SelfExtend (4k) | passkey | 2048 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 0 [0, 0] |
 | E5-RoPE + SelfExtend (4k) | passkey | 4096 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 94 | 84 | 84 | 88 | 0 [0, 0] |
+| E5-Mistral + NTK (32k) | needle | 1024 | 100 | 96 | 96 | 92 | 88 | 80 | 92 | 96 | 92 | 94 | 100 | 8 [2, 16] |
+| E5-Mistral + NTK (32k) | needle | 2048 | 100 | 96 | 82 | 70 | 70 | 74 | 96 | 98 | 96 | 84 | 98 | 30 [18, 42] |
+| E5-Mistral + NTK (32k) | needle | 4096 | 100 | 62 | 30 | 18 | 34 | 82 | 90 | 86 | 86 | 94 | 100 | 82 [70, 92] |
+| E5-Mistral + NTK (32k) | needle | 8192 | 96 | 10 | 2 | 14 | 22 | 60 | 48 | 70 | 52 | 78 | 96 | 82 [70, 92] |
+| E5-Mistral + NTK (32k) | needle | 16384 | 82 | 2 | 2 | 28 | 70 | 24 | 6 | 40 | 70 | 80 | 88 | 54 [40, 68] |
+| E5-Mistral + NTK (32k) | passkey | 1024 | 100 | 90 | 78 | 80 | 88 | 96 | 94 | 94 | 94 | 94 | 100 | 20 [10, 32] |
+| E5-Mistral + NTK (32k) | passkey | 2048 | 100 | 94 | 96 | 94 | 98 | 92 | 100 | 100 | 100 | 100 | 100 | 6 [0, 14] |
+| E5-Mistral + NTK (32k) | passkey | 4096 | 100 | 98 | 98 | 98 | 100 | 100 | 100 | 98 | 98 | 98 | 100 | 2 [0, 6] |
+| E5-Mistral + NTK (32k) | passkey | 8192 | 100 | 92 | 98 | 98 | 100 | 100 | 100 | 98 | 96 | 96 | 100 | 2 [0, 6] |
+| E5-Mistral + NTK (32k) | passkey | 16384 | 100 | 100 | 98 | 100 | 100 | 100 | 98 | 84 | 72 | 34 | 80 | 0 [0, 0] |
 
-Shared positions reproduce the November per-query results: 60/60 conditions identical.
+Shared positions reproduce the November per-query results: 110/110 conditions identical.

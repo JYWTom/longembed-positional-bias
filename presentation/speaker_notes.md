@@ -64,5 +64,5 @@ To conclude: moving one target sentence within its document changes retrieval ac
 
 ## Slide 16: Fine-grained position sweep (exploratory)
 
-PLACEHOLDER - rewrite once the fine-grained run finishes and report Appendix E is filled in. Planned talking points: five positions can hide where exactly the drop begins; a denser grid of positions shows how quickly accuracy falls away from the edges. Do not quote any numbers here until results are in.
+After the main analysis we added six positions: 2, 5, 10, 90, 95 and 98 percent. The chart shows E5-Mistral on needle. The advantage of the start is only the very first sentence: at 8k tokens accuracy is 96 percent at P0 but drops to 2 percent at P5, lower than the middle, and then climbs back towards the end. The scores explain it: the gold document's similarity dips just below the best distractor. For the 110M models, E5-RoPE declines smoothly and E5-Base is irregular. The five positions we share with the main grid reproduce exactly, but this sweep was not pre-registered, so we treat it as descriptive. Details are in Appendix E of the report.
 

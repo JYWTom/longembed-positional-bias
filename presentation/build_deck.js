@@ -15,8 +15,12 @@ const CH = path.join(OUT, "charts");
 // Slide 16 inputs. Another process fills these in once the fine-grained run is
 // done: set FINE_CHART to a PNG file name inside charts/ (or an absolute path)
 // and FINE_BULLETS to 2-3 short result strings. Missing inputs -> placeholder.
-const FINE_CHART = null;      // e.g. "fig_fine_sweep.png"
-const FINE_BULLETS = [];      // e.g. ["...", "...", "..."]
+const FINE_CHART = "fig_fine_sweep.png";
+const FINE_BULLETS = [
+  "E5-Mistral: only the exact first and last sentence get the edge advantage (8k needle: 96% at P0, 2% at P5).",
+  "E5-RoPE declines smoothly; E5-Base is irregular.",
+  "Descriptive only; shared positions reproduce exactly.",
+];
 // ---------------------------------------------------------------------------
 
 // ---------- palette ----------
@@ -526,16 +530,17 @@ section("Conclusion");
 function slide16(fineChartPath, bullets) {
   section("Appendix");
   const s = content("Appendix E · Extension", "Fine-grained position sweep (exploratory)",
-    "PLACEHOLDER - rewrite once the fine-grained run finishes and report Appendix E is filled in. Planned talking points: five positions can hide where exactly the drop begins; a denser grid of positions shows how quickly accuracy falls away from the edges. Do not quote any numbers here until results are in.");
-  txt(s, "Five positions can hide where the drop starts. A denser grid of positions asks how quickly accuracy falls away from the edges.", { x: G.x, y: G.top - 0.05, w: G.w, h: 0.75, fontSize: 19 });
+    "After the main analysis we added six positions: 2, 5, 10, 90, 95 and 98 percent. The chart shows E5-Mistral on needle. The advantage of the start is only the very first sentence: at 8k tokens accuracy is 96 percent at P0 but drops to 2 percent at P5, lower than the middle, and then climbs back towards the end. The scores explain it: the gold document's similarity dips just below the best distractor. For the 110M models, E5-RoPE declines smoothly and E5-Base is irregular. The five positions we share with the main grid reproduce exactly, but this sweep was not pre-registered, so we treat it as descriptive. Details are in Appendix E of the report.");
+  txt(s, "Six extra positions (2, 5, 10, 90, 95, 98%) show how far the edge advantage reaches.", { x: G.x, y: G.top - 0.05, w: G.w, h: 0.75, fontSize: 19 });
   // 5 main positions + 15 finer ones
   const tx = 1.0, tw = 11.33, ty = 2.95;
   // ink = the five positions measured so far; highlighter = the denser grid
   s.addShape(pres.shapes.RECTANGLE, { x: tx, y: ty - 0.025, w: tw, h: 0.05, fill: { color: HEX.rule }, line: { type: "none" }, objectName: "fine-track-line" });
-  for (let i = 0; i <= 20; i++) {
-    const main = i % 5 === 0, d = main ? 0.3 : 0.18;
-    s.addShape(pres.shapes.OVAL, { x: tx + i * tw / 20 - d / 2, y: ty - d / 2, w: d, h: d, fill: { color: main ? HEX.ink : HEX.marker }, line: main ? { type: "none" } : { color: HEX.ink, width: 0.75 }, objectName: (main ? "main-dot" : "fine-dot") + i });
-  }
+  // the 11 positions actually measured: 5 from the main grid (ink) + 6 added (highlighter)
+  [0, 2, 5, 10, 25, 50, 75, 90, 95, 98, 100].forEach((p, i) => {
+    const main = p % 25 === 0, d = main ? 0.3 : 0.18;
+    s.addShape(pres.shapes.OVAL, { x: tx + p / 100 * tw - d / 2, y: ty - d / 2, w: d, h: d, fill: { color: main ? HEX.ink : HEX.marker }, line: main ? { type: "none" } : { color: HEX.ink, width: 0.75 }, objectName: (main ? "main-dot" : "fine-dot") + i });
+  });
   const area = { x: G.x, y: 3.35, w: 7.95, h: 3.45 };
   const hasChart = !!fineChartPath && fs.existsSync(chartPath(fineChartPath));
   if (hasChart) {
