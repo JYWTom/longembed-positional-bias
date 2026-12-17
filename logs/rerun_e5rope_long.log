@@ -1,0 +1,9 @@
+DONE {"model": "e5rope_se", "task": "needle", "len": 16384, "cond": "Random", "input_sha": "7c1d21f96b82ea94", "acc1": 0
+DONE {"model": "e5rope_se", "task": "needle", "len": 32768, "cond": "Random", "input_sha": "761a08541c87bee4", "acc1": 0
+DONE {"model": "e5rope_se", "task": "needle", "len": 8192, "cond": "Random", "input_sha": "9965fb5465be168c", "acc1": 0.
+DONE {"model": "e5rope_se", "task": "passkey", "len": 16384, "cond": "Random", "input_sha": "27c574bf68e117d8", "acc1": 
+DONE {"model": "e5rope_se", "task": "passkey", "len": 32768, "cond": "Random", "input_sha": "e539115363577446", "acc1": 
+DONE {"model": "e5rope_se", "task": "passkey", "len": 8192, "cond": "Random", "input_sha": "3f52b62b51d68473", "acc1": 0
+[Fri Nov 13 01:23:46 AM HKT 2026] waiting for the 4k re-run (RERUN_DONE)
+metrics rc=0
+[Fri Nov 13 01:25:06 AM HKT 2026] LONG_DONE

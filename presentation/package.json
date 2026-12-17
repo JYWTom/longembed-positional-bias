@@ -1,0 +1,6 @@
+{
+  "name": "positional-bias-talk",
+  "private": true,
+  "description": "Builds positional_bias_talk.pptx (node build_deck.js)",
+  "dependencies": { "pptxgenjs": "4.0.1" }
+}

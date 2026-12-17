@@ -1,0 +1,6 @@
+Gold-moved failures: the gold target placed at position $p$ loses to a distractor; we show the distractor's own target sentence and cosine scores, and the same gold document's result at P0.
+\begin{itemize}\small
+\item \textbf{E5-Mistral, needle, 16k, P75} (47/50 fail). Q: \textit{Who wrote the novel ''The Sun Also Rises'' and when was it published?} Gold (rank 5, 0.559): ``The novel ''The Sun Also Rises'' was written by Ernest Hemingway and published in 1926.'' Top-1 (0.563): ``The novel ''The Scarlet Letter'' was written by Nathaniel Hawthorne and published in 1850.'' At P0: rank 1 (0.601).
+\item \textbf{E5-RoPE, needle, 2k, P100} (42/50 fail). Q: \textit{What is the best thing to do in San Francisco?} Gold (rank 3, 0.782): ``The best thing to do in San Francisco is eat a sandwich and sit in Dolores Park on a sunny day.'' Top-1 (0.783): ``Hangzhou will host the 19th Asian Games in 2022. It will be the third city in China to host the Asiad, after Beijing 1990 and Guangzhou 2010.'' At P0: rank 1 (0.833).
+\item \textbf{E5-Base, passkey, 2k, P100} (22/50 fail). Q: \textit{what is the passkey for Marlon Parra?} Gold (rank 2, 0.754): ``Marlon Parra's pass key is 8181. Remember it. 8181 is the pass key for Marlon Parra.'' Top-1 (0.755): ``Rio Garcia's pass key is 33119. Remember it. 33119 is the pass key for Rio Garcia.'' At P0: rank 1 (0.799).
+\end{itemize}

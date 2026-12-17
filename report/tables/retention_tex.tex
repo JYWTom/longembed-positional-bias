@@ -1,0 +1,16 @@
+Every position-controlled input was re-tokenized exactly as the encoder sees it. Table~\ref{tab:ret} gives, per model, the inputs checked at the analysed lengths, how many kept the whole target inside the model window, the largest number of haystack tokens removed to fit, and the largest distance between the realised and requested position. For the released (Random) documents, the 4k models keep the target in only 44--55 (8k), 26--27 (16k) and 9--10 (32k) of 100 documents because the encoder truncates long inputs; E5-Mistral keeps all.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & inputs & retained & trunc.\ tok. & max $|f-p|$ \\
+\midrule
+E5-Base & 3000 & 3000 & 0 & 0.0111 \\
+E5-RoPE & 3000 & 3000 & 0 & 0.0111 \\
+E5-Mistral & 5000 & 5000 & 0 & 0.0074 \\
+\bottomrule
+\end{tabular}
+\caption{Retention check of the position-controlled inputs (1k--4k; E5-Mistral also 8k, 16k).}
+\label{tab:ret}
+\end{table}

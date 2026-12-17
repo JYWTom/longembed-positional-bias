@@ -1,0 +1,99 @@
+[Fri Nov 13 01:05:26 AM HKT 2026] waiting for NIGHT_DONE
+[Fri Nov 13 01:18:26 AM HKT 2026] night run finished
+[Fri Nov 13 01:18:26 AM HKT 2026] using GPU 0
+[2026-11-13 01:18:27,895 INFO] PyTorch version 2.0.1+cu118 available.
+[2026-11-13 01:18:29,131 INFO] base_name: e5rope-base
+[2026-11-13 01:18:29,131 INFO] Args: {
+    "model_name_or_path": "dwzhu/e5rope-base",
+    "output_dir": null,
+    "pos_mode": "original",
+    "pool_type": "avg",
+    "prefix_type": "query_or_passage",
+    "dataset_name_or_path": null,
+    "chunk_mode": "token",
+    "task_list": [
+        "LEMBSummScreenFDRetrieval",
+        "LEMBQMSumRetrieval",
+        "LEMBWikimQARetrieval",
+        "LEMBNarrativeQARetrieval",
+        "LEMBNeedleRetrieval",
+        "LEMBPasskeyRetrieval"
+    ],
+    "encode_max_length": 4096,
+    "group_size_1": 9,
+    "group_size_2": 64,
+    "batch_size": 64,
+    "window_length_list": [],
+    "rope_theta": 10000,
+    "rotary_scaling_factor": null,
+    "use_fp16": true,
+    "no_l2_norm": false,
+    "use_xformers": false,
+    "use_self_extend": true,
+    "prompt": ""
+}
+[2026-11-13 01:18:29,416 INFO] Patching self-extend for mistral and e5rope
+[2026-11-13 01:18:38,155 WARNING] A matching Triton is not available, some optimizations will not be enabled.
+Error caught was: No module named 'setuptools'
+e5rope register: attempted relative import with no known parent package
+DONE {"model": "e5rope_se", "task": "passkey", "len": 2048, "cond": "Random", "input_sha": "a20340600b79dcb9", "acc1": 1.0, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 8.5, "load_seconds": 0.5, "gpus": "0", "gpu_names": ["NVIDIA GeForce RTX 3080 Ti"], "peak_gb": [0.99], "code_sha": {"common.py": "0a808a1c9fb24542", "build_positions.py": "eb3513a0a7cac34d", "run_job.py": "f555ee62500090da"}}
+[2026-11-13 01:18:40,547 INFO] PyTorch version 2.0.1+cu118 available.
+[2026-11-13 01:18:41,697 INFO] base_name: e5rope-base
+[2026-11-13 01:18:41,697 INFO] Args: {
+    "model_name_or_path": "dwzhu/e5rope-base",
+    "output_dir": null,
+    "pos_mode": "original",
+    "pool_type": "avg",
+    "prefix_type": "query_or_passage",
+    "dataset_name_or_path": null,
+    "chunk_mode": "token",
+    "task_list": [
+        "LEMBSummScreenFDRetrieval",
+        "LEMBQMSumRetrieval",
+        "LEMBWikimQARetrieval",
+        "LEMBNarrativeQARetrieval",
+        "LEMBNeedleRetrieval",
+        "LEMBPasskeyRetrieval"
+    ],
+    "encode_max_length": 4096,
+    "group_size_1": 9,
+    "group_size_2": 64,
+    "batch_size": 64,
+    "window_length_list": [],
+    "rope_theta": 10000,
+    "rotary_scaling_factor": null,
+    "use_fp16": true,
+    "no_l2_norm": false,
+    "use_xformers": false,
+    "use_self_extend": true,
+    "prompt": ""
+}
+[2026-11-13 01:18:41,976 INFO] Patching self-extend for mistral and e5rope
+[2026-11-13 01:18:50,649 WARNING] A matching Triton is not available, some optimizations will not be enabled.
+Error caught was: No module named 'setuptools'
+e5rope register: attempted relative import with no known parent package
+DONE {"model": "e5rope_se", "task": "needle", "len": 2048, "cond": "Random", "input_sha": "90b7fb9369c84e0f", "acc1": 0.62, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 8.5, "load_seconds": 0.4, "gpus": "0", "gpu_names": ["NVIDIA GeForce RTX 3080 Ti"], "peak_gb": [0.98], "code_sha": {"common.py": "0a808a1c9fb24542", "build_positions.py": "eb3513a0a7cac34d", "run_job.py": "f555ee62500090da"}}
+BCHECK passkey docs: min cos = 1.000000
+BCHECK passkey queries: min cos = 1.000000
+BCHECK passkey acc1 batch4 = 1.0  batch1 = 1.0
+BCHECK needle docs: min cos = 0.999997
+BCHECK needle queries: min cos = 1.000000
+BCHECK needle acc1 batch4 = 0.62  batch1 = 0.62
+[Fri Nov 13 01:18:51 AM HKT 2026] start e5rope_se passkey 4096
+[Fri Nov 13 01:21:38 AM HKT 2026] end e5rope_se passkey 4096 rc=0
+[Fri Nov 13 01:21:38 AM HKT 2026] start e5rope_se needle 4096
+[Fri Nov 13 01:24:24 AM HKT 2026] end e5rope_se needle 4096 rc=0
+DONE {"model": "e5rope_se", "task": "needle", "len": 4096, "cond": "Random", "input_sha": "ac027e82ea35b4d5", "acc1": 0.68, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 26.5, "load_seconds":
+DONE {"model": "e5rope_se", "task": "needle", "len": 4096, "cond": "P0", "input_sha": "70f2a53c4ce112ae", "acc1": 0.92, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 26.6, "load_seconds": 0.5
+DONE {"model": "e5rope_se", "task": "needle", "len": 4096, "cond": "P25", "input_sha": "4383859d6efd3357", "acc1": 0.84, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 26.9, "load_seconds": 0.
+DONE {"model": "e5rope_se", "task": "needle", "len": 4096, "cond": "P50", "input_sha": "0d2ad7daa239e0c8", "acc1": 0.68, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.1, "load_seconds": 0.
+DONE {"model": "e5rope_se", "task": "needle", "len": 4096, "cond": "P75", "input_sha": "4043b6e4c8a045e2", "acc1": 0.72, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.0, "load_seconds": 0.
+DONE {"model": "e5rope_se", "task": "needle", "len": 4096, "cond": "P100", "input_sha": "853c263f832bab62", "acc1": 0.7, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 26.9, "load_seconds": 0.
+DONE {"model": "e5rope_se", "task": "passkey", "len": 4096, "cond": "Random", "input_sha": "5604454068751874", "acc1": 1.0, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.2, "load_seconds":
+DONE {"model": "e5rope_se", "task": "passkey", "len": 4096, "cond": "P0", "input_sha": "19681cd487aa4f00", "acc1": 1.0, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.0, "load_seconds": 0.4
+DONE {"model": "e5rope_se", "task": "passkey", "len": 4096, "cond": "P25", "input_sha": "f43328eb19bc5eca", "acc1": 0.98, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.0, "load_seconds": 0
+DONE {"model": "e5rope_se", "task": "passkey", "len": 4096, "cond": "P50", "input_sha": "d1f1d7156aa9bf27", "acc1": 1.0, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.1, "load_seconds": 0.
+DONE {"model": "e5rope_se", "task": "passkey", "len": 4096, "cond": "P75", "input_sha": "52f605d8eaa11fe6", "acc1": 1.0, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.5, "load_seconds": 0.
+DONE {"model": "e5rope_se", "task": "passkey", "len": 4096, "cond": "P100", "input_sha": "aa943b0ea8db444f", "acc1": 1.0, "n_queries": 50, "n_docs": 100, "batch": 1, "seconds": 27.7, "load_seconds": 0
+metrics rc=0
+[Fri Nov 13 01:24:43 AM HKT 2026] RERUN_DONE

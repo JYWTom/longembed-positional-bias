@@ -1,0 +1,24 @@
+Median wall time to embed one condition (100 documents and 50 queries) on RTX 3080 Ti (12 GB) cards in fp16, excluding model loading, and the peak memory per card. E5-Mistral is sharded over 2 cards (3 at 32k).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & len & s/cond. & GB/card & cards \\
+\midrule
+E5-Base & 1k & 0.7 & 0.4 & 1 \\
+E5-Base & 4k & 3.4 & 1.0 & 1 \\
+E5-Base & 16k & 6.3 & 1.0 & 1 \\
+E5-Base & 32k & 9.9 & 1.0 & 1 \\
+E5-RoPE & 1k & 2.3 & 1.0 & 1 \\
+E5-RoPE & 4k & 27.0 & 3.2 & 1 \\
+E5-RoPE & 16k & 32.0 & 3.5 & 1 \\
+E5-RoPE & 32k & 35.3 & 3.5 & 1 \\
+E5-Mistral & 1k & 26.6 & 7.4 & 2 \\
+E5-Mistral & 4k & 101.7 & 7.6 & 2 \\
+E5-Mistral & 16k & 473.3 & 8.9 & 2 \\
+E5-Mistral & 32k & 1139.7 & 8.4 & 3 \\
+\bottomrule
+\end{tabular}
+\caption{Runtime. All 188 conditions: 3.8 h of embedding time.}
+\end{table}

@@ -1,0 +1,27 @@
+# OS / editors
+.DS_Store
+__pycache__/
+*.pyc
+
+# Course-private or third-party files kept locally only
+TA Comment.txt
+*.zip
+
+# Regenerable exports of the embedding cache (contain LongEmbed query/target text; see README "Data")
+analysis/bundle*.json
+
+# LaTeX build products (main.pdf is kept)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/build.log
+report/bib.log
+
+# Presentation build
+presentation/node_modules/
+presentation/_v1_backup/
+
+# Contains student IDs; kept out of the repo until the team decides
+docs/Proposal.md

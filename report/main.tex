@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\IfFileExists{inconsolata.sty}{\usepackage{inconsolata}}{}  % missing in local BasicTeX; present on Overleaf
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Lost in the Middle of the Embedding?\\Position-Controlled Evaluation of Long-Context Embedding Models}
+
+\author{Karif Ng \and Yuk Wan Jong \and Darren Tan Zhi Jie \\
+  The Hong Kong University of Science and Technology \\
+  \small Code: \todo{GitHub URL} \quad Video: \todo{video presentation link}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Long-context embedding models are evaluated on synthetic retrieval tasks whose target fact sits at a random place in the document, and results are reported as one aggregate score. We ask whether accuracy depends on \emph{where} the target is. Using the LongEmbed passkey and needle tasks, we remove each target and re-insert it at 0, 25, 50, 75 and 100\% of the document, measured in each model's own tokens, while keeping queries, candidate pools and scoring fixed. We first reproduce the released random-position results of three models (E5-Base + Tuning, E5-RoPE + SelfExtend, E5-Mistral + NTK) within 2 points of the paper. All three models show strong primacy: with the target first, Acc@1 is 82--100\% in every setting, while the same target at the end of a 4k needle document drops to 8\% (E5-Base). The 7B E5-Mistral shows a lost-in-the-middle U-shape whose Middle-vs-Edge Gap grows from 13 points at 1k tokens to 52 points at 8k--16k (Holm-corrected $p<0.001$). The two 110M models show primacy without recency. A control on the untouched released documents reproduces the same patterns, so they are not artefacts of our re-insertion.
+\end{abstract}
+
+\section{Introduction}
+Embedding models now accept inputs of 4k--32k tokens, by fine-tuning with position interpolation or by training-free changes to rotary position encodings \citep{chen-etal-2023-pi,jin-etal-2024-selfextend,bloc97-2023-ntk}. LongEmbed \citep{zhu-etal-2024-longembed} measures how well such models retrieve a document from a short query when the document is long. Its synthetic passkey and needle tasks hide one target sentence at a random position, and the benchmark reports accuracy averaged over positions and lengths.
+
+An average over random positions can hide a strong position effect. For generative language models, \citet{liu-etal-2024-lost} showed that information in the middle of a long context is used worse than information at the start or end (``lost in the middle''). For short-input embedding models, \citet{lee-etal-2024-quantifying} showed that edits at the start of the text move the embedding more than edits at the end. It is not known how these effects look for long-context embedding models, or whether they grow with length.
+
+We study this with a controlled re-insertion design. The same target sentence is moved to five positions in its own document, and nothing else about the retrieval problem changes. We test two hypotheses from our proposal. \textbf{H1}: accuracy is lower when the target is in the middle (25--75\%) than at the edges (0\%, 100\%). \textbf{H2}: within a model, longer documents increase the variation of accuracy across positions.
+
+Our contributions are: (1) a position-controlled version of LongEmbed passkey and needle with per-model token-level positions, retention checks and a reproduced random-position baseline; (2) pre-registered contrasts with paired bootstrap intervals and multiple-comparison correction; (3) evidence that all three models are strongly primacy-biased, that only the 7B model also has recency (a U-shape that widens with length), and that the same patterns appear in the untouched released data.
+
+\section{Related Work}
+\paragraph{Long-context embeddings.} LongEmbed \citep{zhu-etal-2024-longembed} extends E5 \citep{wang-etal-2022-e5} and E5-Mistral \citep{wang-etal-2024-improving} with position interpolation and tuning, SelfExtend \citep{jin-etal-2024-selfextend}, and NTK-aware RoPE scaling \citep{bloc97-2023-ntk,peng-etal-2023-yarn} on top of rotary embeddings \citep{su-etal-2021-roformer}. It reports aggregate scores over random target positions; we evaluate the same models along a new axis, the target position.
+\paragraph{Positional bias.} \citet{liu-etal-2024-lost} found a U-shaped accuracy curve over the position of the relevant passage for generative LMs. \citet{lee-etal-2024-quantifying} found that embedding models weight the beginning of the input more, using insertion and removal experiments on inputs up to a few hundred tokens. We extend this question to documents of 1k--16k tokens and measure it as retrieval accuracy rather than embedding change.
+\paragraph{Synthetic retrieval.} Passkey retrieval \citep{mohtashami-jaggi-2023-landmark} and needle-in-a-haystack tests are common long-context probes; their controllability is what lets us move the target without changing anything else.
+
+\section{Method}
+\subsection{Data and models}
+We use the LongEmbed release of \textbf{passkey} (filler text with one sentence ``\textit{Name}'s pass key is \textit{N}\ldots''; query ``what is the passkey for \textit{Name}?'') and \textbf{needle} (one GPT-4-written fact inserted into Paul Graham essays; query is a natural question about the fact). For every length there are 50 queries and a fixed pool of 100 candidate documents, of which 50 are gold documents and 50 pure distractors. Lengths are nominal (a word cap of $0.75\times$ the length).
+We evaluate three models with the LongEmbed configurations unchanged: \textbf{E5-Base + Tuning} (110M, 4k), \textbf{E5-RoPE-Base + SelfExtend} (110M, 4k) and \textbf{E5-Mistral + NTK} (7B, 32k). Position conditions use 1k, 2k and 4k for all models and additionally 8k and 16k for E5-Mistral.
+
+\subsection{Position-controlled documents}
+Each released document has the form \textit{prefix}\textbackslash n\textit{target}\textbackslash n\textit{suffix}. We remove the target (asserting zero remaining copies), giving the haystack $h'$, and re-insert it once at a sentence boundary so that the number of \emph{model tokens} before it is closest to $p\,|h'|$ for $p\in\{0, .25, .5, .75, 1\}$. P0 makes the target the first sentence and P100 the last. If the assembled input (with prefixes, instructions and special tokens) exceeded the model limit, the haystack would be truncated at a sentence boundary; this never happened. We re-tokenize the final input and check that every target token is inside the window the model keeps. All 11{,}000 position-controlled inputs passed (Appendix~\ref{app:retention}); realised positions are within 0.011 of $p$.
+
+\paragraph{Two pool designs.} In the needle task all documents of a length share the same essay. If every document is rebuilt at $p$ (\emph{all-moved}), distractors differ from the gold document only in the fact, which makes retrieval easier than the released task. Our primary design is therefore \emph{gold-moved}: for each query only its own gold document is moved to $p$, and the other 99 candidates keep their released text and embeddings, so queries, distractors and scoring are identical across conditions. All-moved results are reported in the released code; conclusions are the same except where noted.
+
+\subsection{Baseline, metrics and statistics}
+\paragraph{Random baseline.} We run the original released documents through our pipeline at all eight lengths (256--32k) and require the length-averaged Acc@1 to be within $\pm2$ points of LongEmbed Table~2 before any position run.
+\paragraph{Metrics} (fixed before the test runs). With $A(P_k)$ the Acc@1 at position $k$: the \textbf{Middle-vs-Edge Gap} $\text{MEG}=\tfrac12[A(P_0)+A(P_{100})]-\tfrac13[A(P_{25})+A(P_{50})+A(P_{75})]$ (primary; H1 is supported if MEG $>0$ with a Holm-corrected $p<0.05$); \textbf{Primacy} $=A(P_0)-A(P_{50})$ and \textbf{Recency} $=A(P_{100})-A(P_{50})$, which separate a U-shape from primacy alone; \textbf{Positional Variance} (PV), the SD of the five accuracies, reported with a noise floor obtained by permuting position labels within each query.
+\paragraph{Uncertainty.} 95\% intervals come from 10{,}000 bootstrap resamples of queries, keeping all positions of a query together \citep{efron-tibshirani-1993-bootstrap}. The primary MEG test is Holm-corrected over all 22 (model, task, length) cells \citep{holm-1979-simple}; we also report an exact McNemar test of P0 vs.\ P50 \citep{mcnemar-1947-note}. For H2, lengths have different queries, so each length is bootstrapped independently and the difference of the resampled statistics is taken. Position conditions at 512 tokens served as the development set and are not analysed.
+
+\paragraph{Compute.} All runs used fp16 on RTX 3080 Ti (12 GB) GPUs; E5-Mistral was sharded over two cards (three at 32k). The 188 cached conditions took 3.8 hours of embedding time (Appendix~\ref{app:runtime}). Re-running two conditions gave identical top-1 rankings on different GPUs.
+
+\section{Results}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Passkey} & \multicolumn{2}{c}{Needle} \\
+Model & ours & paper & ours & paper \\
+\midrule
+E5-Base + Tuning & 67.2 & 67.3 & 41.5 & 41.5 \\
+E5-RoPE + SelfExtend & 73.5 & 73.5 & 53.5 & 53.5 \\
+E5-Mistral + NTK & 92.0 & 93.8 & 67.2 & 66.8 \\
+\bottomrule
+\end{tabular}
+\caption{Random-position baseline reproduced in our pipeline: Acc@1 averaged over the 8 lengths, vs.\ LongEmbed Table~2. All six differences are within 2 points.}
+\label{tab:gate}
+\end{table}
+
+\paragraph{Baseline reproduction.} Table~\ref{tab:gate} shows that our pipeline reproduces the released numbers: five of six match to 0.5 points and E5-Mistral passkey is 1.8 points lower. The 4k models lose the target in 8k--32k documents simply because the encoder truncates the input (only 9--55 of 100 targets survive), which explains most of their aggregate loss.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_position_curves.pdf}
+\caption{Gold-moved Acc@1 as a function of where the target starts (realised position in model tokens), with 95\% bootstrap intervals; $n=50$ queries per point. Top: needle; bottom: passkey.}
+\label{fig:curves}
+\end{figure*}
+
+\paragraph{H1: strong primacy, U-shape only for E5-Mistral.} Figure~\ref{fig:curves} shows the position curves. The clearest effect is primacy: with the target as the first sentence, Acc@1 is 100\% in 20 of 22 cells and 82\% and 96\% in the other two (E5-Mistral needle at 16k and 8k). The same target elsewhere can be retrieved far less often; at 4k needle, E5-Base falls from 100\% at P0 to 24\% at P25 and 8\% at P100 (McNemar P0 vs.\ P50, $p<0.01$ in all 11 needle cells).
+
+What happens at the end of the document differs by model (Figure~\ref{fig:meg}). For \textbf{E5-Mistral}, accuracy recovers at P100 (88--100\% on needle), giving a lost-in-the-middle U-shape: MEG is positive with Holm $p<0.001$ at all five needle lengths and both Primacy and Recency are positive. For the two \textbf{110M encoders}, recency is negative: P100 is the worst or near-worst position (needle P100 8--30\% for E5-Base, 16--26\% for E5-RoPE). Among these two models, MEG therefore supports H1 only for E5-Base needle at 2k and 4k (24.0 and 15.3 points), and is significantly \emph{negative} for E5-RoPE needle at 1k and 2k. MEG alone would understate the position effect for these models, whose PV (22--31 points on needle) is 2.7--3.4$\times$ the 95th percentile of its noise floor. Passkey is close to ceiling for E5-RoPE and E5-Mistral at most lengths, so it shows little positional variation, but E5-Base passkey loses up to 44 points at P100 (2k).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_meg_vs_length.pdf}
+\caption{Needle task: Middle-vs-Edge Gap, Primacy and Recency (Acc@1 points, 95\% CI) by document length. Only E5-Mistral has positive recency; its MEG grows with length.}
+\label{fig:meg}
+\end{figure*}
+
+\paragraph{H2: position effects grow with length for E5-Mistral.} Within E5-Mistral on needle, PV rises from 7.6 at 1k to 24.5 at 4k, 28.6 at 8k and 32.9 at 16k; the increase from 1k is significant at 4k, 8k and 16k (e.g.\ $\Delta$PV 1k$\to$16k $=25.3$, CI [19.2, 31.2]), and MEG grows by 38.3 points (CI [26.3, 50.0]). The middle collapses first: at 16k, P50 and P75 fall to 24\% and 6\% while P0 and P100 stay at 82\% and 88\%. For the 110M models the evidence is mixed: E5-Base needle PV increases from 1k to 2k and 4k ($\Delta$PV 8.6 and 8.9, both CIs exclude 0), but E5-RoPE needle shows no significant PV change. On passkey, E5-Mistral PV is lower at 4k--8k than at 1k because accuracy saturates. H2 is supported for the largest model on the task that is not at ceiling, but not in general.
+
+\paragraph{Is P0 = 100\% an artefact?} A perfect score in almost every P0 cell called for checks. All embeddings have unit norm, query embeddings are bit-identical across conditions, the candidate order is identical, the haystack and target of every rebuilt document equal those of the released document, and re-computing the gold-moved scores from the cache reproduces the reported numbers. Most importantly, the effect is visible without any re-insertion (Figure~\ref{fig:natural}): grouping the \emph{untouched} released documents by where the dataset generator happened to put the target, E5-Base needle accuracy is 91.7\% when the target is in the first 10\% of tokens vs.\ 44--48\% after 40\%, E5-RoPE drops from 100\% to 43.5\% in the last 10\%, and E5-Mistral shows the same U-shape (87.0\% first, 61.5--71.7\% middle, 82.1\% last). The released benchmark's aggregate scores therefore mix very different per-position accuracies.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_natural_position.pdf}
+\caption{Control without re-insertion: Acc@1 on the released documents grouped by the released target position (\%, model tokens; $\pm$1 SE). Same primacy and E5-Mistral U-shape as Figure~\ref{fig:curves}.}
+\label{fig:natural}
+\end{figure}
+
+\paragraph{Qualitative failures.} Mid- and end-position failures are near misses against a distractor with a similar fact. For E5-Mistral at 8k, the question ``What is the formula for calculating the volume of a cone?'' retrieves its gold document at P0 (cosine 0.716, rank 1) but at P25 the gold falls to rank 4 (0.616), behind the document whose fact is the volume of a rectangular prism (0.654). For E5-Base at 4k, ``When was the American Civil War fought?'' ranks the gold first at P0 (0.735) but fifth at P100 (0.719), behind a document about the Battle of Waterloo (0.720). Moving the target lowers the gold score only slightly, but the margins among topical distractors are small, so ranks change a lot (more in Appendix~\ref{app:failures}).
+
+\section{Discussion and Limitations}
+\textbf{Robustness to the pool design.} In the secondary all-moved design every candidate shares the target position, so differences between candidates come from content alone and the curves are flatter (e.g.\ E5-Mistral needle MEG 1.7--15.0 instead of 13.3--52.7). The direction is the same: P0 is the best (or tied best) position in all 11 needle cells.
+\textbf{Within- vs.\ cross-model.} Our claims are within-model. The three models differ in size, architecture (bidirectional encoder vs.\ decoder with last-token pooling) and extension method at the same time, so we describe but do not attribute the recency difference; a plausible factor is that last-token pooling in E5-Mistral sees the end of the text directly.
+\textbf{Scale.} Each cell has 50 queries, so one query is 2 points; intervals are wide (often $\pm$10--15 points) and we use paired resampling and Holm correction to limit false positives. Passkey ceilings limit what it can show.
+\textbf{Synthetic tasks.} Both tasks have one short, clearly delimited target; real documents spread evidence. MEG is a coarse summary and can be negative for a strongly position-dependent model (E5-RoPE), so it should be read with Primacy and Recency.
+\textbf{Data terms.} Neither the LongEmbed dataset card nor repository states a license; we use the data for non-commercial research, and because the needle haystacks are copyrighted essays we release generation code and seeds rather than modified documents.
+
+\section{Conclusion}
+Moving one target sentence within its document changes the retrieval accuracy of long-context embedding models by up to 92 points. \textbf{H1} is only partly supported: every model shows primacy, but only E5-Mistral shows the full lost-in-the-middle U-shape. \textbf{H2} is supported within E5-Mistral on needle and is mixed for the 110M models. All three LongEmbed models retrieve almost perfectly when the target comes first; the 7B E5-Mistral also favours the end and develops a lost-in-the-middle gap of about 50 points at 8k--16k, while the 110M encoders lose most targets placed at the end. Aggregate random-position scores hide these differences, so we recommend reporting position-resolved accuracy for long-context retrieval benchmarks.
+
+\section*{Author Contributions}
+% TODO(team): confirm before submission.
+\textbf{Yuk Wan Jong}: experiment design (spec v1 after TA feedback), position-construction and retention code, baseline reproduction, GPU pipeline and runs, sanity checks. \textbf{Darren Tan Zhi Jie}: GPU booking and runtime estimates, test runs and embedding cache. \textbf{Karif Ng}: metric definitions and statistics, plots, failure-case analysis, citations and licensing. All authors wrote and revised the report.
+
+\section*{Acknowledgements}
+We thank the course TA for detailed feedback on the proposal, which shaped the baseline, retention and statistics design, and the HKUST CSE department for GPU servers. We used Claude (Anthropic) as an assistant for code and for drafting text and figures; all results were checked by the authors. \todo{check course policy on AI-assistance disclosure}
+
+\bibliography{custom}
+
+\appendix
+\section{Full gold-moved results}
+\label{app:full}
+\begin{table*}[t]
+\centering\scriptsize
+\input{tables/main_results.tex}
+\caption{Gold-moved Acc@1 (\%) per position, MEG with 95\% paired-bootstrap CI and Holm-corrected $p$ (0 means no bootstrap resample crossed zero, $p<10^{-3}$), and PV with the 95th percentile of its permutation noise floor. $n=50$ queries per cell.}
+\label{tab:full}
+\end{table*}
+Table~\ref{tab:full} lists all 22 cells.
+
+\section{Retention and truncation}
+\label{app:retention}
+\input{tables/retention_tex.tex}
+
+\section{Runtime}
+\label{app:runtime}
+\input{tables/runtime_tex.tex}
+
+\section{More failure cases}
+\label{app:failures}
+\input{tables/failures_tex.tex}
+
+\section{Fine-grained position sweep (exploratory)}
+\label{app:fine}
+\input{tables/fine_tex.tex}
+
+\end{document}
